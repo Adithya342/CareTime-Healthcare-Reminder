@@ -37,16 +37,34 @@ $("#add-medicine").addEventListener("click",()=>openDialog("medicines"));$("#add
 $("#save-item").addEventListener("click",e=>{e.preventDefault();const form=$("#item-form");if(!form.reportValidity())return;const obj=Object.fromEntries(new FormData(form).entries());obj.id=Date.now();if(currentType==="medicines")obj.createdDate=todayISO();if(currentType==="habits"){obj.icon="♡";obj.done=false}data[currentType].push(obj);saveData();$("#item-dialog").close();toast("Saved successfully.")});
 $("#save-profile").addEventListener("click",()=>{data.profile={name:$("#profile-name").value.trim(),email:$("#profile-email").value.trim()};saveData();toast("Profile saved.")});
 async function sendCareTimeNotification(title, body, tag){
-  if(!("Notification" in window) || Notification.permission!=="granted") return false;
-  try{
-    if(swRegistration && swRegistration.showNotification){
-      await swRegistration.showNotification(title,{body,icon:"assets/icon-192.png",badge:"assets/icon-192.png",tag, renotify:false});
-    }else{
-      new Notification(title,{body,tag});
-    }
+ 
+async function sendCareTimeNotification(title, body, tag) {
+  if (!("Notification" in window)) {
+    console.error("Notifications not supported");
+    return false;
+  }
+
+  if (Notification.permission !== "granted") {
+    console.error("Notification permission not granted");
+    return false;
+  }
+
+  try {
+    const registration = await navigator.serviceWorker.ready;
+
+    await registration.showNotification(title, {
+      body: body,
+      tag: tag,
+      renotify: false
+    });
+
     return true;
-  }catch(err){console.warn("Notification failed",err);return false;}
+  } catch (err) {
+    console.error("Notification failed:", err);
+    return false;
+  }
 }
+
 $("#enable-notifications").addEventListener("click",async()=>{
   if(!("Notification" in window)){toast("This browser does not support notifications.");return}
   if(!window.isSecureContext){toast("Notifications require HTTPS or localhost.");return}
