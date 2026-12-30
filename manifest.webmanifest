@@ -1,0 +1,19 @@
+{
+  "name": "CareTime Healthcare Reminder",
+  "short_name": "CareTime",
+  "description": "Organise medicine reminders, doctor appointments and daily health habits.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f8fc",
+  "theme_color": "#6857df",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
