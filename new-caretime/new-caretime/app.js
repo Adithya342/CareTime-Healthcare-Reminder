@@ -13,6 +13,8 @@ import {
   query,
   orderBy,
   serverTimestamp
+  deleteDoc,
+  doc
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 onAuthStateChanged(auth, (user) => {
@@ -177,8 +179,30 @@ medicinesForReminders = snapshot.docs.map((doc) => ({
       item.style.background = "#e8f7f5";
       item.style.borderRadius = "8px";
 
-      item.textContent =
-        medicine.name + " - " + medicine.time;
+      const medicineText = document.createElement("span");
+medicineText.textContent =
+  medicine.name + " - " + medicine.time;
+
+const deleteButton = document.createElement("button");
+deleteButton.textContent = "Delete";
+deleteButton.style.marginLeft = "10px";
+deleteButton.style.background = "#e74c3c";
+
+deleteButton.addEventListener("click", async () => {
+  const confirmDelete = confirm("Delete this medicine?");
+
+  if (!confirmDelete) return;
+
+  try {
+    await deleteDoc(doc(db, "users", user.uid, "medicines", doc.id));
+    alert("Medicine deleted successfully!");
+  } catch (error) {
+    alert("Delete error: " + error.message);
+  }
+});
+
+item.appendChild(medicineText);
+item.appendChild(deleteButton);
 
       list.appendChild(item);
     });
