@@ -24,7 +24,7 @@ onAuthStateChanged(auth, (user) => {
   }
 
   console.log("User logged in:", user.email);
-
+alert("Dashboard loading...");
   const card = document.querySelector(".card");
 
   card.innerHTML = `
