@@ -170,8 +170,8 @@ medicinesForReminders = snapshot.docs.map((doc) => ({
       return;
     }
 
-    snapshot.forEach((doc) => {
-      const medicine = doc.data();
+   snapshot.forEach((medicineDoc) => {
+  const medicine = medicineDoc.data();
 
       const item = document.createElement("div");
       item.style.padding = "12px";
@@ -194,7 +194,7 @@ deleteButton.addEventListener("click", async () => {
   if (!confirmDelete) return;
 
   try {
-    await deleteDoc(doc(db, "users", user.uid, "medicines", doc.id));
+    await deleteDoc(doc(db, "users", user.uid, "medicines", medicineDoc.id));
     alert("Medicine deleted successfully!");
   } catch (error) {
     alert("Delete error: " + error.message);
