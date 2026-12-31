@@ -57,6 +57,31 @@ alert("Dashboard loading...");
     <h2 style="margin-top:25px">My Medicines</h2>
     <div id="medicineList">Loading...</div>
 
+<h2 style="margin-top:25px">Doctor Appointment</h2>
+
+<form id="appointmentForm">
+
+  <label>Doctor Name</label>
+  <input id="doctorName" type="text"
+    placeholder="Enter doctor name" required>
+
+  <label>Hospital / Clinic</label>
+  <input id="hospitalName" type="text"
+    placeholder="Enter hospital name" required>
+
+  <label>Appointment Date</label>
+  <input id="appointmentDate" type="date" required>
+
+  <label>Appointment Time</label>
+  <input id="appointmentTime" type="time" required>
+
+  <button type="submit">Add Appointment</button>
+
+</form>
+
+<h2 style="margin-top:25px">My Appointments</h2>
+<div id="appointmentList">Loading...</div>
+
     <button id="logoutButton" class="secondary">
       Logout
     </button>
@@ -93,7 +118,12 @@ document.getElementById("demoNotificationButton")
     user.uid,
     "medicines"
   );
-
+const appointmentCollection = collection(
+  db,
+  "users",
+  user.uid,
+  "appointments"
+);
   document.getElementById("medicineForm")
     .addEventListener("submit", async (event) => {
       event.preventDefault();
@@ -114,6 +144,32 @@ document.getElementById("demoNotificationButton")
         alert("Error: " + error.message);
       }
     });
+
+document.getElementById("appointmentForm")
+  .addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const doctor = document.getElementById("doctorName").value;
+    const hospital = document.getElementById("hospitalName").value;
+    const date = document.getElementById("appointmentDate").value;
+    const time = document.getElementById("appointmentTime").value;
+
+    try {
+      await addDoc(appointmentCollection, {
+        doctor: doctor,
+        hospital: hospital,
+        date: date,
+        time: time,
+        createdAt: serverTimestamp()
+      });
+
+      document.getElementById("appointmentForm").reset();
+      alert("Appointment added successfully!");
+
+    } catch (error) {
+      alert("Appointment error: " + error.message);
+    }
+  });
 
   const medicineQuery = query(
     medicineCollection,
@@ -155,6 +211,63 @@ setInterval(() => {
     }
   });
 }, 1000);
+  
+const appointmentQuery = query(
+  appointmentCollection,
+  orderBy("date", "asc")
+);
+
+onSnapshot(appointmentQuery, (snapshot) => {
+  const list = document.getElementById("appointmentList");
+
+  if (!list) return;
+
+  list.innerHTML = "";
+
+  if (snapshot.empty) {
+    list.textContent = "No appointments added yet.";
+    return;
+  }
+
+  snapshot.forEach((appointmentDoc) => {
+    const appointment = appointmentDoc.data();
+
+    const item = document.createElement("div");
+    item.style.padding = "12px";
+    item.style.marginTop = "10px";
+    item.style.background = "#e8f7f5";
+    item.style.borderRadius = "8px";
+
+    const details = document.createElement("p");
+    details.textContent =
+      appointment.doctor + " - " +
+      appointment.hospital + " - " +
+      appointment.date + " - " +
+      appointment.time;
+
+    const deleteButton = document.createElement("button");
+    deleteButton.textContent = "Delete";
+    deleteButton.style.background = "#e74c3c";
+
+    deleteButton.addEventListener("click", async () => {
+      if (!confirm("Delete this appointment?")) return;
+
+      try {
+        await deleteDoc(
+          doc(db, "users", user.uid, "appointments", appointmentDoc.id)
+        );
+        alert("Appointment deleted successfully!");
+      } catch (error) {
+        alert("Delete error: " + error.message);
+      }
+    });
+
+    item.appendChild(details);
+    item.appendChild(deleteButton);
+    list.appendChild(item);
+  });
+});
+
   onSnapshot(medicineQuery, (snapshot) => {
     const list = document.getElementById("medicineList");
 
