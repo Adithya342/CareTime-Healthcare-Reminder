@@ -15,7 +15,12 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 onAuthStateChanged(auth, (user) => {
-  if (!user) return;
+  if (!user) {
+    console.log("User is not logged in");
+    return;
+  }
+
+  console.log("User logged in:", user.email);
 
   const card = document.querySelector(".card");
 
