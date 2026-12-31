@@ -14,9 +14,7 @@ import {
   orderBy,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-if ("Notification" in window) {
-  Notification.requestPermission();
-}
+
 onAuthStateChanged(auth, (user) => {
   if (!user) {
     console.log("User is not logged in");
@@ -36,7 +34,13 @@ onAuthStateChanged(auth, (user) => {
     <hr style="margin:20px 0">
 
     <h2>Add Medicine Reminder</h2>
+<button type="button" id="enableNotificationsButton" class="secondary">
+  Enable Notifications
+</button>
 
+<button type="button" id="demoNotificationButton">
+  Test Demo Notification (10 seconds)
+</button>
     <form id="medicineForm">
       <label>Medicine Name</label>
       <input id="medicineName" type="text"
@@ -55,7 +59,32 @@ onAuthStateChanged(auth, (user) => {
       Logout
     </button>
   `;
+document.getElementById("enableNotificationsButton")
+  .addEventListener("click", async () => {
+    const permission = await Notification.requestPermission();
 
+    if (permission === "granted") {
+      alert("Notifications enabled!");
+    } else {
+      alert("Please allow notifications.");
+    }
+  });
+
+document.getElementById("demoNotificationButton")
+  .addEventListener("click", () => {
+    if (Notification.permission !== "granted") {
+      alert("Please enable notifications first.");
+      return;
+    }
+
+    setTimeout(() => {
+      new Notification("CareTime Reminder", {
+        body: "Demo: Time to take your medicine."
+      });
+    }, 10000);
+
+    alert("Demo notification will appear in 10 seconds!");
+  });
   const medicineCollection = collection(
     db,
     "users",
