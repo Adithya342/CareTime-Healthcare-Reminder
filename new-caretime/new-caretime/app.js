@@ -1,0 +1,123 @@
+
+import { auth, db } from "../firebase-config.js";
+
+import {
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+import {
+  collection,
+  addDoc,
+  onSnapshot,
+  query,
+  orderBy,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+onAuthStateChanged(auth, (user) => {
+  if (!user) {
+    console.log("User is not logged in");
+    return;
+  }
+
+  console.log("User logged in:", user.email);
+
+  const card = document.querySelector(".card");
+
+  card.innerHTML = `
+    <h1>CareTime</h1>
+    <p class="subtitle">Your Healthcare Dashboard</p>
+
+    <p>Welcome, ${user.email}</p>
+
+    <hr style="margin:20px 0">
+
+    <h2>Add Medicine Reminder</h2>
+
+    <form id="medicineForm">
+      <label>Medicine Name</label>
+      <input id="medicineName" type="text"
+        placeholder="Enter medicine name" required>
+
+      <label>Reminder Time</label>
+      <input id="medicineTime" type="time" required>
+
+      <button type="submit">Add Medicine</button>
+    </form>
+
+    <h2 style="margin-top:25px">My Medicines</h2>
+    <div id="medicineList">Loading...</div>
+
+    <button id="logoutButton" class="secondary">
+      Logout
+    </button>
+  `;
+
+  const medicineCollection = collection(
+    db,
+    "users",
+    user.uid,
+    "medicines"
+  );
+
+  document.getElementById("medicineForm")
+    .addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const name = document.getElementById("medicineName").value;
+      const time = document.getElementById("medicineTime").value;
+
+      try {
+        await addDoc(medicineCollection, {
+          name: name,
+          time: time,
+          createdAt: serverTimestamp()
+        });
+
+        document.getElementById("medicineForm").reset();
+        alert("Medicine added successfully!");
+      } catch (error) {
+        alert("Error: " + error.message);
+      }
+    });
+
+  const medicineQuery = query(
+    medicineCollection,
+    orderBy("createdAt", "desc")
+  );
+
+  onSnapshot(medicineQuery, (snapshot) => {
+    const list = document.getElementById("medicineList");
+
+    if (!list) return;
+
+    list.innerHTML = "";
+
+    if (snapshot.empty) {
+      list.textContent = "No medicines added yet.";
+      return;
+    }
+
+    snapshot.forEach((doc) => {
+      const medicine = doc.data();
+
+      const item = document.createElement("div");
+      item.style.padding = "12px";
+      item.style.marginTop = "10px";
+      item.style.background = "#e8f7f5";
+      item.style.borderRadius = "8px";
+
+      item.textContent =
+        medicine.name + " - " + medicine.time;
+
+      list.appendChild(item);
+    });
+  });
+
+  document.getElementById("logoutButton")
+    .addEventListener("click", async () => {
+      await signOut(auth);
+      location.reload();
+    });
+});
