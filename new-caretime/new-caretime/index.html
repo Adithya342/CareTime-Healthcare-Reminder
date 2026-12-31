@@ -1,0 +1,149 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>CareTime - Healthcare Reminder</title>
+
+  <meta name="theme-color" content="#087f8c">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <main class="container">
+    <section class="card">
+
+      <div class="logo">♡</div>
+
+      <h1>CareTime</h1>
+
+      <p class="subtitle">
+        Your personal healthcare reminder
+      </p>
+
+      <div id="message" class="message"></div>
+
+      <form id="loginForm">
+
+        <h2>Welcome Back</h2>
+
+        <label for="email">Email Address</label>
+        <input
+          id="email"
+          type="email"
+          placeholder="Enter your email"
+          required
+        >
+
+        <label for="password">Password</label>
+        <input
+          id="password"
+          type="password"
+          placeholder="Enter your password"
+          required
+        >
+
+        <button type="submit">Login</button>
+
+      </form>
+
+      <div class="divider">OR</div>
+
+      <form id="registerForm">
+
+        <h2>Create Account</h2>
+
+        <label for="newEmail">Email Address</label>
+        <input
+          id="newEmail"
+          type="email"
+          placeholder="Enter your email"
+          required
+        >
+
+        <label for="newPassword">Password</label>
+        <input
+          id="newPassword"
+          type="password"
+          minlength="6"
+          placeholder="At least 6 characters"
+          required
+        >
+
+        <button type="submit" class="secondary">
+          Register
+        </button>
+
+      </form>
+
+    </section>
+  </main>
+
+  <script type="module">
+    import { auth } from "../firebase-config.js";
+
+    import {
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+    const message = document.getElementById("message");
+
+    document.getElementById("registerForm")
+      .addEventListener("submit", async (e) => {
+
+        e.preventDefault();
+
+        message.textContent = "Creating account...";
+
+        try {
+          const email = document.getElementById("newEmail").value;
+          const password = document.getElementById("newPassword").value;
+
+          await createUserWithEmailAndPassword(
+            auth,
+            email,
+            password
+          );
+
+          message.textContent = "Account created successfully!";
+
+        } catch (error) {
+          message.textContent = error.message;
+        }
+      });
+
+    document.getElementById("loginForm")
+      .addEventListener("submit", async (e) => {
+
+        e.preventDefault();
+
+        message.textContent = "Logging in...";
+
+        try {
+          const email = document.getElementById("email").value;
+          const password = document.getElementById("password").value;
+
+          await signInWithEmailAndPassword(
+            auth,
+            email,
+            password
+          );
+
+          message.textContent = "Login successful!";
+
+        } catch (error) {
+          message.textContent = error.message;
+        }
+      });
+
+  </script>
+
+  <script type="module" src="app.js"></script>
+
+</body>
+</html>
