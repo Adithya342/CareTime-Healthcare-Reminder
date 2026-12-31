@@ -14,7 +14,9 @@ import {
   orderBy,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-
+if ("Notification" in window) {
+  Notification.requestPermission();
+}
 onAuthStateChanged(auth, (user) => {
   if (!user) {
     console.log("User is not logged in");
