@@ -117,14 +117,44 @@ document.getElementById("demoNotificationButton")
     medicineCollection,
     orderBy("createdAt", "desc")
   );
+let medicinesForReminders = [];
+const notifiedToday = new Set();
 
+setInterval(() => {
+  if (Notification.permission !== "granted") return;
+
+  const now = new Date();
+  const currentTime = now.toTimeString().slice(0, 5);
+
+  medicinesForReminders.forEach((medicine) => {
+    const todayKey =
+      medicine.id + "-" +
+      now.getFullYear() + "-" +
+      now.getMonth() + "-" +
+      now.getDate();
+
+    if (
+      medicine.time === currentTime &&
+      !notifiedToday.has(todayKey)
+    ) {
+      new Notification("CareTime Medicine Reminder", {
+        body: "Time to take " + medicine.name
+      });
+
+      notifiedToday.add(todayKey);
+    }
+  });
+}, 10000);
   onSnapshot(medicineQuery, (snapshot) => {
     const list = document.getElementById("medicineList");
 
     if (!list) return;
 
     list.innerHTML = "";
-
+medicinesForReminders = snapshot.docs.map((doc) => ({
+  id: doc.id,
+  ...doc.data()
+}));
     if (snapshot.empty) {
       list.textContent = "No medicines added yet.";
       return;
