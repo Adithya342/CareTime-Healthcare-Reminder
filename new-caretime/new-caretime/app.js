@@ -120,31 +120,39 @@ document.getElementById("demoNotificationButton")
 let medicinesForReminders = [];
 const notifiedToday = new Set();
 
+let lastCheckedMinute = "";
+
 setInterval(() => {
+  if (!("Notification" in window)) return;
   if (Notification.permission !== "granted") return;
 
   const now = new Date();
   const currentTime = now.toTimeString().slice(0, 5);
 
+  const todayKey =
+    now.getFullYear() + "-" +
+    now.getMonth() + "-" +
+    now.getDate();
+
+  if (lastCheckedMinute === todayKey + "-" + currentTime) return;
+
+  lastCheckedMinute = todayKey + "-" + currentTime;
+
   medicinesForReminders.forEach((medicine) => {
-    const todayKey =
-      medicine.id + "-" +
-      now.getFullYear() + "-" +
-      now.getMonth() + "-" +
-      now.getDate();
+    const reminderKey = medicine.id + "-" + todayKey;
 
     if (
       medicine.time === currentTime &&
-      !notifiedToday.has(todayKey)
+      !notifiedToday.has(reminderKey)
     ) {
       new Notification("CareTime Medicine Reminder", {
         body: "Time to take " + medicine.name
       });
 
-      notifiedToday.add(todayKey);
+      notifiedToday.add(reminderKey);
     }
   });
-}, 10000);
+}, 1000);
   onSnapshot(medicineQuery, (snapshot) => {
     const list = document.getElementById("medicineList");
 
